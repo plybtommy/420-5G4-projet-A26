@@ -332,6 +332,19 @@ L'approche de Sonic Pi ressemble à la programmation qu'on apprend en premier (u
 
 ---
 
+## 11. Limites
+
+- **Un projet qui dépend d'une seule personne** : Sam Aaron a écrit plus de 8 000 commits, contre quelques centaines pour les contributeurs suivants. L'avenir du projet repose donc en grande partie sur lui.
+- **Les performances** : les effets demandent beaucoup de calcul. Sur un petit ordinateur comme le Raspberry Pi, trop d'effets ou de boucles peuvent faire décrocher le rythme (voir la section 7).
+- **Ce n'est pas un logiciel de production complet** : il n'y a ni piste de montage, ni table de mixage. Pour produire un morceau fini, il faut enregistrer le résultat ou utiliser le plugin payant dans un DAW.
+- **Une syntaxe plus longue** que celle de TidalCycles ou Strudel pour des rythmes complexes.
+- **Des changements incompatibles** : la version 5 a par exemple changé l'échelle de `set_volume!` (de 0-5 à 0-1). Certains vieux exemples en ligne ne fonctionnent donc plus de la même façon.
+- **Une petite communauté** : il y a moins de ressources que pour un langage courant, et la plupart des ressources sont en anglais (même si le tutoriel est traduit en français).
+
+Malgré ces limites, Sonic Pi reste l'un des meilleurs points d'entrée vers le live coding : gratuit, disponible dans un navigateur, et pensé dès le départ pour apprendre.
+
+---
+
 ## Sources
 
 - Sonic Pi, site officiel et tutoriel intégré : https://sonic-pi.net/ et https://sonic-pi.net/tutorial.html

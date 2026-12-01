@@ -288,6 +288,21 @@ La version 5 ajoute `use_bpm :midi` pour suivre une horloge MIDI externe, et `li
 
 ---
 
+## 9. Cas d'utilisation
+
+| Usage | Ce que Sonic Pi apporte |
+|---|---|
+| **Enseignement de la programmation** | Le résultat s'entend immédiatement, ce qui motive les débutants. Le site officiel propose des leçons gratuites, un guide pour les enseignants, et la fondation Raspberry Pi publie des activités pour la classe. |
+| **Ateliers et initiation** | Avec Sonic Pi Web, il suffit d'un navigateur : rien à installer sur les postes d'un laboratoire. |
+| **Concerts et Algoraves** | Le code projeté devient un instrument, seul ou en groupe synchronisé par Link. |
+| **Production musicale** | Le plugin payant (VST3/AU) intègre Sonic Pi dans un logiciel de production musicale (DAW) comme Ableton Live, pour générer des sons ou des notes MIDI à partir de code. |
+| **Prototypage musical** | Essayer rapidement une idée de rythme ou de mélodie, puis la modifier en direct. |
+| **Accessibilité** | L'application est conçue pour être entièrement utilisable au clavier avec un lecteur d'écran (VoiceOver, NVDA, JAWS). |
+
+Pour un cours d'informatique, Sonic Pi est surtout un moyen concret d'enseigner des notions abstraites : une boucle s'entend, un thread est une piste qui joue en parallèle, et une condition de course devient un rythme qui change d'une exécution à l'autre.
+
+---
+
 ## Sources
 
 - Sonic Pi, site officiel et tutoriel intégré : https://sonic-pi.net/ et https://sonic-pi.net/tutorial.html

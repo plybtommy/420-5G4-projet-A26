@@ -303,6 +303,35 @@ Pour un cours d'informatique, Sonic Pi est surtout un moyen concret d'enseigner 
 
 ---
 
+## 10. Comparaison avec d'autres outils
+
+| Outil | Langage | Où il tourne | Approche |
+|---|---|---|---|
+| **Sonic Pi** | Ruby (DSL) | application et navigateur | code impératif : `play`, `sleep`, boucles et threads |
+| **TidalCycles** | Haskell | application, avec SuperCollider (SuperDirt) pour le son | **motifs** (*patterns*) : on décrit des cycles répétés en une ligne |
+| **Strudel** | JavaScript | navigateur | portage de TidalCycles pour le web |
+| **SuperCollider** | sclang | application | plateforme complète de synthèse audio, très puissante mais plus difficile |
+| **ChucK** | ChucK | application | langage *strongly-timed* : le temps est une valeur du langage (Princeton puis Stanford) |
+
+Sonic Pi et TidalCycles représentent deux façons de penser :
+
+```ruby
+# Sonic Pi : on décrit les étapes, une à une
+live_loop :beat do
+  sample :bd_haus
+  sleep 0.5
+end
+```
+
+```javascript
+// Strudel / TidalCycles : on décrit le motif complet d'un cycle
+s("bd hh sd hh")
+```
+
+L'approche de Sonic Pi ressemble à la programmation qu'on apprend en premier (une instruction après l'autre), ce qui en fait le plus accessible pour débuter. TidalCycles et Strudel sont plus compacts, et donc plus rapides pour faire évoluer un rythme en concert, mais leur notation demande un temps d'adaptation. SuperCollider et ChucK offrent le plus de contrôle sur le son, au prix d'une courbe d'apprentissage plus raide.
+
+---
+
 ## Sources
 
 - Sonic Pi, site officiel et tutoriel intégré : https://sonic-pi.net/ et https://sonic-pi.net/tutorial.html
@@ -312,4 +341,5 @@ Pour un cours d'informatique, Sonic Pi est surtout un moyen concret d'enseigner 
 - Code source de Sonic Pi, notamment `BUILD-WEB.md` et `app/web/README.md` : https://github.com/sonic-pi-net/sonic-pi
 - SuperSonic, démonstration et présentation : https://sonic-pi.net/supersonic/demo.html
 - Aaron, S. et Blackwell, A. F. (2013). *From Sonic Pi to Overtone: creative musical experiences with domain-specific and functional languages*. ACM FARM. https://doi.org/10.1145/2505341.2505346
+- TidalCycles : https://tidalcycles.org/ · Strudel : https://strudel.cc/ · SuperCollider : https://supercollider.github.io/ · ChucK : https://chuck.stanford.edu/
 - Aaron, S., Orchard, D. et Blackwell, A. F. (2014). *Temporal semantics for a live coding language*. ACM FARM. https://doi.org/10.1145/2633638.2633648

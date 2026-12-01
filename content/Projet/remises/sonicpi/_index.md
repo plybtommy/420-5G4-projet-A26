@@ -2,11 +2,11 @@
 title = "Sonic Pi"
 weight = 2
 [params]
-  author = 'Tommy Rouleau'
+  author = 'Tommy Rouleau et Jade Larouche'
 +++
 
 > [!info]
-> Projet réalisé seul par Tommy Rouleau.
+> Projet réalisé par Tommy Rouleau & Jade Larouche.
 
 ## Sonic Pi : composer et jouer de la musique en écrivant du code
 

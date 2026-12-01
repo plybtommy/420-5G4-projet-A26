@@ -88,6 +88,83 @@ play_pattern_timed scale(:c3, :major), 0.25  # gamme de do majeur
 
 ---
 
+## 5. Le langage
+
+Le langage de Sonic Pi est basé sur **Ruby** : on y retrouve les variables, les boucles, les listes et les fonctions, auxquelles s'ajoutent des commandes musicales.
+
+### Synthés et échantillons
+
+- `play` joue une note avec un **synthé** (un instrument électronique qui calcule le son). `use_synth` change de synthé : `:saw`, `:prophet`, `:tb303`…
+- `sample` joue un **échantillon**, un son enregistré à l'avance (batterie, voix, ambiance). Sonic Pi en fournit un grand nombre.
+
+```ruby
+use_synth :tb303
+play 38
+sample :bd_haus      # un coup de grosse caisse
+```
+
+### Les paramètres
+
+Chaque son accepte des **paramètres nommés**, écrits `nom: valeur` après une virgule :
+
+| Paramètre | Rôle |
+|---|---|
+| `amp:` | volume (0 = silence, 1 = normal) |
+| `pan:` | position stéréo (-1 = gauche, 1 = droite) |
+| `attack:` / `release:` | durée de la montée et de la fin du son |
+| `cutoff:` | filtre : son plus sourd ou plus brillant |
+| `rate:` | vitesse de lecture d'un échantillon (négatif = à l'envers) |
+
+```ruby
+play 60, amp: 0.5, release: 2
+sample :loop_amen, rate: 0.5
+```
+
+### Boucles et hasard
+
+`4.times do ... end` répète un bloc, `loop do ... end` le répète à l'infini. Une boucle infinie doit **toujours** contenir un `sleep`, sinon elle essaierait de jouer une infinité de sons au même instant.
+
+`rrand(min, max)` donne un nombre au hasard et `choose` un élément au hasard dans une liste. Ce hasard est **reproductible** : chaque *Run* produit la même suite de valeurs, donc un morceau sonne pareil sur tous les ordinateurs. `use_random_seed` change cette suite.
+
+```ruby
+8.times do
+  play choose([60, 65, 72]), amp: rrand(0.3, 1)
+  sleep 0.25
+end
+```
+
+### Anneaux et `tick`
+
+Un **anneau** (*ring*) est une liste circulaire : après le dernier élément, on revient au premier. Les résultats de `scale` et `chord` sont des anneaux. La méthode `.tick` lit l'élément suivant à chaque appel, sans gérer de compteur à la main.
+
+```ruby
+notes = (ring 52, 55, 59)
+notes[3]   # 52 : on est revenu au début
+
+8.times do
+  play (scale :e3, :minor_pentatonic).tick
+  sleep 0.125
+end
+```
+
+### Les fonctions
+
+`define` crée une fonction réutilisable, avec ou sans paramètres, pour découper un morceau en parties nommées.
+
+```ruby
+define :accords do |base|
+  2.times do
+    play chord(base, :minor), release: 0.3
+    sleep 0.5
+  end
+end
+
+accords :e3
+accords :a3
+```
+
+---
+
 ## Sources
 
 - Sonic Pi, site officiel et tutoriel intégré : https://sonic-pi.net/ et https://sonic-pi.net/tutorial.html

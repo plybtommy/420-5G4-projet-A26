@@ -165,6 +165,66 @@ accords :a3
 
 ---
 
+## 6. Le temps et la concurrence
+
+C'est la partie la plus « informatique » de Sonic Pi : en musique, une note jouée trop tôt est aussi fausse qu'une note jouée trop tard.
+
+### Le temps virtuel
+
+Dans la version 1 de Sonic Pi, `sleep` bloquait simplement le programme pendant la durée demandée. Le problème : le temps de calcul entre deux `sleep` s'ajoutait à chaque tour, et la musique se décalait peu à peu, surtout avec plusieurs threads.
+
+Depuis la version 2.0, chaque thread possède un **temps virtuel**. `sleep 1` ne veut plus dire « attends une seconde », mais « avance le temps virtuel d'un battement ». Les sons sont horodatés avec ce temps virtuel et envoyés au moteur audio en avance (section 3). Le temps de calcul n'a donc plus d'effet sur le rythme, ce qui rend le timing exact. Ce modèle est décrit formellement dans un article de Sam Aaron, Dominic Orchard et Alan Blackwell (2014).
+
+### `live_loop` : la boucle du live coding
+
+Une `live_loop` est une boucle infinie **nommée**, qui tourne dans son propre thread. Quand on modifie son code et qu'on clique de nouveau sur *Run*, la nouvelle version remplace l'ancienne **au tour suivant**, sans arrêter la musique ni perdre le rythme. C'est la commande centrale du live coding avec Sonic Pi.
+
+```ruby
+live_loop :batterie do
+  sample :bd_haus
+  sleep 0.5
+end
+
+live_loop :basse do
+  use_synth :tb303
+  play :e1, release: 0.3, cutoff: rrand(60, 110)
+  sleep 0.25
+end
+```
+
+Les deux boucles jouent **en même temps**, chacune dans son thread. Comme pour `loop`, une `live_loop` doit contenir un `sleep` : sinon, Sonic Pi l'arrête et affiche une erreur. La commande `in_thread` permet aussi de créer un thread sans boucle.
+
+### Synchroniser les threads : `cue` et `sync`
+
+Une boucle lancée après les autres n'est pas forcément en phase avec elles. Sonic Pi offre un mécanisme de signaux :
+
+- `cue :nom` envoie un signal à tous les threads ;
+- `sync :nom` **met le thread en attente** jusqu'au prochain signal de ce nom, puis il reprend en adoptant le temps du thread qui a envoyé le signal.
+
+Chaque `live_loop` envoie automatiquement un `cue` portant son nom à chaque tour. On peut donc caler une boucle sur une autre :
+
+```ruby
+live_loop :melodie do
+  sync :batterie     # attend le début d'un tour de la batterie
+  play (scale :e3, :minor_pentatonic).tick
+  sleep 0.5
+end
+```
+
+### Partager des données : `set` et `get`
+
+Partager une variable entre deux threads crée une **condition de course** (*race condition*) : le résultat dépend du thread qui modifie la variable en premier, et change d'une exécution à l'autre. Sonic Pi propose plutôt une mémoire partagée appelée **Time State** : `set :cle, valeur` enregistre une valeur, et `get[:cle]` la lit. Ce système est sûr entre les threads et reste **déterministe** : le programme sonne toujours pareil.
+
+```ruby
+set :note, :e3
+live_loop :lecteur do
+  play get[:note]
+  sleep 1
+end
+```
+
+---
+
 ## Sources
 
 - Sonic Pi, site officiel et tutoriel intégré : https://sonic-pi.net/ et https://sonic-pi.net/tutorial.html
@@ -174,3 +234,4 @@ accords :a3
 - Code source de Sonic Pi, notamment `BUILD-WEB.md` et `app/web/README.md` : https://github.com/sonic-pi-net/sonic-pi
 - SuperSonic, démonstration et présentation : https://sonic-pi.net/supersonic/demo.html
 - Aaron, S. et Blackwell, A. F. (2013). *From Sonic Pi to Overtone: creative musical experiences with domain-specific and functional languages*. ACM FARM. https://doi.org/10.1145/2505341.2505346
+- Aaron, S., Orchard, D. et Blackwell, A. F. (2014). *Temporal semantics for a live coding language*. ACM FARM. https://doi.org/10.1145/2633638.2633648

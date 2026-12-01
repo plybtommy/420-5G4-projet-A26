@@ -33,11 +33,6 @@ Ces notes présentent l'histoire et l'architecture de Sonic Pi, les quelques not
 
 ---
 
-## Sources
-
-- Sonic Pi, site officiel et tutoriel intégré : https://sonic-pi.net/ et https://sonic-pi.net/tutorial.html
-- TOPLAP, *About* : https://toplap.org/about/
-
 ## 2. Historique et contexte
  
 ### Une origine universitaire et éducative

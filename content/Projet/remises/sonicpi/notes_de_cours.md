@@ -37,3 +37,46 @@ Ces notes présentent l'histoire et l'architecture de Sonic Pi, les quelques not
 
 - Sonic Pi, site officiel et tutoriel intégré : https://sonic-pi.net/ et https://sonic-pi.net/tutorial.html
 - TOPLAP, *About* : https://toplap.org/about/
+
+## 2. Historique et contexte
+ 
+### Une origine universitaire et éducative
+ 
+Sonic Pi est développé depuis **2012** par Sam Aaron, alors chercheur au laboratoire d'informatique de l'**Université de Cambridge**, en collaboration avec la **fondation Raspberry Pi**, l'organisme derrière le Raspberry Pi, un petit ordinateur à bas prix conçu pour l'éducation. Le but était d'offrir aux élèves un moyen ludique d'apprendre la programmation.
+ 
+L'idée de départ est simple : un élève qui entend immédiatement le résultat de son code reste motivé, et apprend sans s'en rendre compte les bases de la programmation. La recherche et le développement ont notamment été soutenus par la fondation britannique **Nesta**, dans le cadre du projet *Sonic Pi: Live & Coding*.
+ 
+Aujourd'hui, Sonic Pi est **indépendant** et **open source** : il est financé principalement par les dons de ses utilisateurs, et plus de 200 personnes ont contribué à son code.
+ 
+### Les grandes versions
+ 
+| Version | Date | Nouveauté marquante |
+|---|---|---|
+| Débuts | 2012 | projet de recherche à Cambridge |
+| v2.0 | février 2015 | première version publiée sur GitHub |
+| v4.0 « Link » | juillet 2022 | métronome global : changer le tempo en direct et synchroniser plusieurs ordinateurs (technologie Ableton Link), pour transformer une classe en orchestre |
+| v5.0 « SuperSonic » | août 2026 | nouveau moteur audio, version web dans le navigateur |
+ 
+### De la salle de classe à la scène
+ 
+Sonic Pi s'est rapidement retrouvé hors des écoles. Il a été utilisé :
+ 
+- au **Royal Albert Hall** de Londres, où un quatuor Sonic Pi accompagnait 1 000 jeunes musiciens ;
+- dans des ateliers de programmation créative pour près de 2 000 enfants dans 10 pays d'Afrique (*Codebus Africa*) ;
+- en concert, notamment au festival **Moogfest 2016**, salué par le magazine *Rolling Stone* ;
+- jusqu'à bord de la **Station spatiale internationale**, dans le cadre du programme éducatif Astro Pi.
+ 
+### La communauté du live coding
+ 
+Sonic Pi fait partie d'un mouvement plus large. La communauté **TOPLAP** promeut le live coding depuis 2004, et les **Algoraves** sont des soirées où des musiciens créent de la musique électronique en direct à partir d'algorithmes. On y croise Sonic Pi aux côtés d'autres outils comme TidalCycles, SuperCollider ou Gibber. L'esprit de cette communauté est l'ouverture : presque tous ces logiciels sont gratuits, modifiables et partagés librement.
+ 
+---
+ 
+## Sources
+ 
+- Sonic Pi, site officiel et tutoriel intégré : https://sonic-pi.net/ et https://sonic-pi.net/tutorial.html
+- TOPLAP, *About* : https://toplap.org/about/
+- Notes de version de Sonic Pi (GitHub) : https://github.com/sonic-pi-net/sonic-pi/releases
+- Algorave, *About* : https://algorave.com/about/
+- Aaron, S. et Blackwell, A. F. (2013). *From Sonic Pi to Overtone: creative musical experiences with domain-specific and functional languages*. ACM FARM. https://doi.org/10.1145/2505341.2505346
+ 

@@ -259,6 +259,35 @@ control s, note: 65   # glisse vers la note 65 en un battement
 
 ---
 
+## 8. Le live coding en pratique
+
+### Jouer devant un public
+
+Le tutoriel recommande de **montrer son écran** au public : cacher son code serait comme jouer de la guitare en cachant ses doigts. Sonic Pi encourage aussi à former un **groupe** : une personne s'occupe de la batterie, une autre de la basse, etc. La version 5 permet en plus d'**enregistrer une session en vidéo** (fenêtre et son), sur macOS et Windows.
+
+### Communiquer avec d'autres appareils
+
+Sonic Pi peut contrôler, ou être contrôlé par, du matériel et d'autres logiciels :
+
+- **MIDI**, le protocole standard des instruments électroniques : `midi_note_on` ou `midi` envoie une note vers un clavier ou un synthé externe, et `sync "/midi:.../note_on"` attend une note jouée sur un clavier branché ;
+- **OSC** (voir la section 3) : Sonic Pi écoute par défaut sur le port **4560** et reçoit les messages avec `sync "/osc*/..."`. Il en envoie avec `use_osc` et `osc` ;
+- **l'entrée audio** : `live_audio` fait passer un vrai instrument ou un micro dans les effets de Sonic Pi.
+
+```ruby
+live_loop :clavier do
+  note, velocity = sync "/midi*/note_on"   # attend une touche du clavier MIDI
+  play note, amp: velocity / 127.0
+end
+```
+
+### Jouer en synchronisation : Ableton Link
+
+Depuis la version 4, le tempo de Sonic Pi repose sur **Ableton Link**, une technologie open source qui synchronise le tempo de plusieurs ordinateurs sur le même réseau. Avec `use_bpm :link`, une boucle suit ce métronome partagé, et `set_link_bpm!` change le tempo pour **tous** les participants. Une classe entière peut ainsi jouer comme un orchestre. Link fonctionne aussi avec plus de 200 logiciels et appareils compatibles, comme Ableton Live.
+
+La version 5 ajoute `use_bpm :midi` pour suivre une horloge MIDI externe, et `link_audio` pour recevoir le son d'un autre appareil Link.
+
+---
+
 ## Sources
 
 - Sonic Pi, site officiel et tutoriel intégré : https://sonic-pi.net/ et https://sonic-pi.net/tutorial.html

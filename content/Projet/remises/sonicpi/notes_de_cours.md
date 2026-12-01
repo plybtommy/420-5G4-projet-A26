@@ -108,6 +108,55 @@ Comment s'assurer qu'un programme sonne pareil dans l'application et dans le nav
 
 ---
 
+## 4. Les notions de musique minimales
+
+Pas besoin d'être musicien pour utiliser Sonic Pi. Il suffit de connaître quelques notions, que le langage représente de façon très simple.
+
+### Les notes sont des nombres
+
+Chaque note correspond à un **nombre** : plus il est petit, plus le son est grave, et plus il est grand, plus il est aigu, comme les touches d'un piano de gauche à droite. Le nombre **60** correspond au **do** de la 4e octave (le do du milieu du piano).
+
+- ajouter **1** fait monter d'un **demi-ton**, c'est-à-dire la touche suivante du piano (61 est la touche noire de do dièse, 62 est ré) ;
+- ajouter **12** fait monter d'une **octave** : la même note, plus aiguë.
+
+On peut aussi écrire les notes avec leur **nom** (notation anglaise : C = do, D = ré, E = mi, etc.), précédé de deux-points, avec le numéro d'octave. Un `s` ajoute un dièse, un `b` un bémol, et `:r` représente un silence.
+
+```ruby
+play 60      # do de la 4e octave
+play :c4     # la même note, écrite par son nom
+play :fs3    # fa dièse de la 3e octave
+play :eb3    # mi bémol de la 3e octave
+```
+
+### Le temps se compte en battements
+
+Le rythme se construit avec `sleep`, qui attend un certain nombre de **battements** (*beats*). Par défaut, le tempo est de 60 battements par minute : `sleep 1` attend donc une seconde. La commande `use_bpm` change le **tempo** (en *beats per minute*), et toutes les durées s'adaptent automatiquement.
+
+```ruby
+use_bpm 120   # deux fois plus rapide : un battement dure 0,5 seconde
+play :c4
+sleep 1       # attend un battement
+play :e4
+```
+
+Cette idée est importante : on n'écrit pas des secondes, mais des battements. Changer le tempo d'un morceau ne demande donc de modifier qu'une seule ligne.
+
+### Accords et gammes
+
+Plusieurs `play` écrits sans `sleep` entre eux sonnent **en même temps** : c'est un **accord**. Sonic Pi fournit la fonction `chord`, qui retourne la liste des notes d'un accord à partir de sa note de base et de son type.
+
+Une **gamme** est un ensemble de notes qui sonnent bien ensemble. La fonction `scale` retourne les notes d'une gamme : majeure, mineure, pentatonique, et beaucoup d'autres.
+
+```ruby
+play chord(:e3, :minor)                          # accord de mi mineur
+sleep 1
+play_pattern_timed scale(:c3, :major), 0.25      # gamme de do majeur, note par note
+```
+
+Les gammes sont très utiles en programmation musicale : choisir une note **au hasard** dans une gamme donne presque toujours un résultat agréable, alors qu'un nombre complètement aléatoire sonne souvent faux.
+
+---
+
 ## Sources
  
 - Sonic Pi, site officiel et tutoriel intégré : https://sonic-pi.net/ et https://sonic-pi.net/tutorial.html

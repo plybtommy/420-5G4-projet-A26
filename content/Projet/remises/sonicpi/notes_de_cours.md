@@ -225,6 +225,40 @@ end
 
 ---
 
+## 7. Effets et contrôle
+
+### Les effets : `with_fx`
+
+Un **effet** (*FX*) transforme le son, comme une pédale de guitare : réverbération (`:reverb`), écho (`:echo`), distorsion (`:distortion`), etc. On l'applique avec un bloc `with_fx ... do ... end` : seuls les sons **à l'intérieur** du bloc passent par l'effet. Les effets acceptent aussi des paramètres, comme `phase:` (durée d'un écho) ou `mix:` (dosage de l'effet).
+
+On peut **imbriquer** les blocs pour enchaîner plusieurs effets :
+
+```ruby
+with_fx :reverb do
+  with_fx :echo, phase: 0.5 do
+    play 50
+    sleep 0.5
+    sample :elec_plip
+  end
+end
+```
+
+Attention aux performances : un `with_fx` placé **dans** une boucle crée un nouvel effet à chaque tour, ce qui demande beaucoup de calcul. Il vaut mieux placer la boucle **dans** le bloc d'effet.
+
+### Modifier un son qui joue : `control`
+
+`play` retourne une référence vers le son en cours. La commande `control` modifie ses paramètres **pendant qu'il joue**. Pour une transition progressive plutôt qu'un saut, chaque paramètre a une version `_slide`, qui donne la durée de la transition en battements.
+
+```ruby
+s = play 60, release: 5, note_slide: 1
+sleep 1
+control s, note: 65   # glisse vers la note 65 en un battement
+```
+
+`control` fonctionne aussi sur un effet, en récupérant sa référence avec `with_fx :reverb do |r|`, puis `control r, mix: 0.9`.
+
+---
+
 ## Sources
 
 - Sonic Pi, site officiel et tutoriel intégré : https://sonic-pi.net/ et https://sonic-pi.net/tutorial.html

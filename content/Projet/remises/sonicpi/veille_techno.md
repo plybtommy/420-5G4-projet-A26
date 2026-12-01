@@ -40,8 +40,6 @@ weight = 1
 
 **Discussion :**
 
-<!-- À reformuler : la réponse est-elle complète ? qu'est-ce qui manque ? -->
-
 La réponse donne une bonne vue d'ensemble de l'état actuel de Sonic Pi, avec des dates et des numéros de version précis. Point important : **avant** d'effectuer ses recherches, le modèle avait affirmé que Sonic Pi devait être installé et recommandait un autre outil (Strudel) pour un atelier en classe. Cette information était dépassée : une version web gratuite existe. Une IA sans accès web répond avec des connaissances d'entraînement qui peuvent être en retard sur la technologie.
 
 ---
@@ -64,8 +62,6 @@ J'ai ouvert les sources citées par l'IA et comparé chaque affirmation.
 
 **Verdict :**
 
-<!-- À reformuler -->
-
 Quand l'IA cite une source qu'elle vient de consulter, elle est fidèle pour les faits précis (dates, versions, fonctions). Elle extrapole cependant lorsqu'elle relie plusieurs informations entre elles. Sans recherche, elle a donné une information dépassée avec la même assurance. Il faut donc exiger les sources et vérifier les liens entre les faits.
 
 ---
@@ -85,8 +81,6 @@ J'ai comparé la même question (« où en est Sonic Pi ? ») sur plusieurs sour
 
 **Verdict :**
 
-<!-- À reformuler -->
-
 Les sources officielles sont les plus exactes et les plus récentes. L'IA avec accès web est la plus rapide pour cartographier le sujet, à condition de vérifier ses affirmations. Wikipédia, surtout en français, est en retard sur la technologie. Pour un sujet qui évolue vite, il faut remonter aux notes de version officielles.
 
 ---
@@ -96,8 +90,6 @@ Les sources officielles sont les plus exactes et les plus récentes. L'IA avec a
 **Source pivot retenue :** le site officiel [sonic-pi.net](https://sonic-pi.net/) et son **tutoriel intégré** (disponible dans l'application et en ligne, traduit en français).
  
 **Justification :**
- 
-<!-- À reformuler -->
  
 - écrite par l'auteur du logiciel (Sam Aaron) ;
 - toujours à jour avec la version actuelle (v5), contrairement à Wikipédia ;
@@ -133,7 +125,5 @@ Les [notes de version GitHub](https://github.com/sonic-pi-net/sonic-pi/releases)
 | [Issues et commits GitHub](https://github.com/sonic-pi-net/sonic-pi) | santé technique du projet |
  
 **État de la communauté :**
- 
-<!-- À reformuler -->
  
 La communauté est petite, mais active et stable : le projet existe depuis 2013 et une version majeure (v5) est sortie en 2026. Elle n'est pas portée par une entreprise ni par la publicité. Limite à noter : le projet repose en grande partie sur une seule personne, Sam Aaron, auteur de la grande majorité des commits, ce qui représente un risque pour son avenir.

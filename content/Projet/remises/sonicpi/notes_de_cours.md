@@ -7,7 +7,7 @@ Ici, on va voir comment utiliser [Sonic Pi](https://sonic-pi.net/) pour créer d
 
 ## Qu'est-ce que le live coding
 
-Le **live coding** (programmation en direct) consiste à écrire et modifier un programme **pendant qu'il s'exécute**, devant un public. Le code est projeté sur un écran : on voit le programme changer en même temps qu'on entend la musique évoluer. Cette pratique est portée depuis 2004 par la communauté **TOPLAP**, et on la retrouve dans des soirées appelées **Algoraves** (*algorithme* + *rave*).
+Le **live coding** (programmation en direct) consiste à écrire et modifier un programme **pendant qu'il s'exécute**, devant un public. Le code est projeté sur un écran : on voit le programme changer en même temps qu'on entend la musique évoluer. On le retrouve notamment dans des soirées appelées **Algoraves** (*algorithme* + *rave*).
 
 **Sonic Pi** est un environnement de live coding musical, gratuit et open source. Son créateur, Sam Aaron, le décrit comme un **instrument dont on joue en écrivant du code**. Conçu au départ pour enseigner l'informatique dans les écoles, il est aussi utilisé en concert.
 
@@ -76,7 +76,7 @@ Cliquez sur **Run** : vous entendez deux notes.
 
 ```ruby
 4.times do
-  sample :bd_haus   # grosse caisse
+  sample :bd_haus   # gros kick
   sleep 0.5         # attend un demi-battement
 end
 ```
@@ -290,7 +290,6 @@ L'approche de Sonic Pi ressemble à la programmation qu'on apprend en premier (u
 ## Source
 
 - Sonic Pi, site officiel et tutoriel intégré : https://sonic-pi.net/ et https://sonic-pi.net/tutorial.html
-- TOPLAP, *About* : https://toplap.org/about/
 - Notes de version de Sonic Pi (GitHub) : https://github.com/sonic-pi-net/sonic-pi/releases
 - Algorave, *About* : https://algorave.com/about/
 - Code source de Sonic Pi : https://github.com/sonic-pi-net/sonic-pi

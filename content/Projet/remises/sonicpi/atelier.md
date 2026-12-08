@@ -3,4 +3,4 @@ title = "Atelier"
 weight = 3
 +++
 
-Atelier pratique sur Sonic Pi (à venir).
+Atelier pratique sur Sonic Pi.

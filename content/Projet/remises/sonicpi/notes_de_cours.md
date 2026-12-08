@@ -13,7 +13,7 @@ Le **live coding** (programmation en direct) consiste à écrire et modifier un 
 
 ### Différence Sonic Pi - logiciel de musique classique
 
-Dans un logiciel de musique classique (un *DAW* comme Ableton Live ou FL Studio), on place des notes et des sons sur une ligne du temps avec la souris, puis on fait jouer le morceau.
+Dans un logiciel de musique classique (un _DAW_ comme Ableton Live ou FL Studio), on place des notes et des sons sur une ligne du temps avec la souris, puis on fait jouer le morceau.
 
 Dans Sonic Pi, on **décrit la musique avec du code** : quelle note jouer, combien de temps attendre, combien de fois répéter. Le morceau est un programme. On peut donc utiliser des boucles, des conditions, du hasard ou des fonctions, et surtout modifier le code **sans arrêter la musique**.
 
@@ -21,18 +21,18 @@ Dans Sonic Pi, on **décrit la musique avec du code** : quelle note jouer, combi
 
 Sonic Pi est développé depuis **2012** par Sam Aaron, alors chercheur à l'**Université de Cambridge**, en collaboration avec la **fondation Raspberry Pi**. Le but : qu'un élève qui entend immédiatement le résultat de son code reste motivé et apprenne la programmation en s'amusant. Aujourd'hui, le projet est **indépendant**, financé par des dons, et plus de 200 personnes ont contribué à son code.
 
-| Version | Date | Nouveauté marquante |
-|---|---|---|
-| Débuts | 2012 | projet de recherche à Cambridge |
-| v2.0 | février 2015 | première version publiée sur GitHub |
-| v4.0 « Link » | juillet 2022 | métronome global : synchroniser plusieurs ordinateurs (Ableton Link) |
-| v5.0 « SuperSonic » | août 2026 | nouveau moteur audio, version web dans le navigateur |
+| Version             | Date         | Nouveauté marquante                                                  |
+| ------------------- | ------------ | -------------------------------------------------------------------- |
+| Débuts              | 2012         | projet de recherche à Cambridge                                      |
+| v2.0                | février 2015 | première version publiée sur GitHub                                  |
+| v4.0 « Link »       | juillet 2022 | métronome global : synchroniser plusieurs ordinateurs (Ableton Link) |
+| v5.0 « SuperSonic » | août 2026    | nouveau moteur audio, version web dans le navigateur                 |
 
-Sonic Pi est vite sorti des écoles : concert au **Royal Albert Hall**, ateliers pour 2 000 enfants dans 10 pays d'Afrique (*Codebus Africa*), festival **Moogfest 2016**, et même à bord de la **Station spatiale internationale** (programme Astro Pi).
+Sonic Pi est vite sorti des écoles : concert au **Royal Albert Hall**, ateliers pour 2 000 enfants dans 10 pays d'Afrique (_Codebus Africa_), festival **Moogfest 2016**, et même à bord de la **Station spatiale internationale** (programme Astro Pi).
 
 ### Architecture de Sonic Pi
 
-Sonic Pi est composé de trois parties qui communiquent entre elles :
+Sonic Pi est composé de plusieurs parties indépendantes qui communiquent entre elles. Cette séparation permet d'écrire, modifier et exécuter du code pendant que la musique joue, sans interrompre le son.
 
 ```
 ┌──────────────────┐         ┌────────────────────┐         ┌──────────────────┐
@@ -41,13 +41,116 @@ Sonic Pi est composé de trois parties qui communiquent entre elles :
 └──────────────────┘         └────────────────────┘         └──────────────────┘
 ```
 
-1. **L'interface** est la fenêtre où on écrit le code. Quand on clique sur *Run*, elle envoie le code au serveur.
-2. **Le serveur**, écrit en Ruby, exécute le code et calcule **à quel moment** chaque son doit être joué.
-3. **Le moteur audio** produit le son. Depuis la version 5, il s'appelle **SuperSonic**.
+### L'interface utilisateur
 
-Les trois parties s'échangent des messages avec **OSC** (*Open Sound Control*), un protocole réseau très utilisé en musique. Le serveur envoie chaque son **un peu à l'avance** (0,5 seconde), avec l'heure exacte où il doit être joué : c'est ce qui rend le rythme précis.
+L'interface est la fenêtre visible par l'utilisateur. Elle contient l'éditeur de code, les boutons **Run** et **Stop**, le journal d'exécution (_log_) ainsi que la documentation intégrée.
 
-Grâce à ce découpage, une erreur dans le code n'arrête que la partie concernée : le reste de la musique continue de jouer, ce qui est essentiel en concert.
+Lorsqu'on clique sur **Run**, l'interface n'exécute pas directement le programme. Elle envoie simplement le code au serveur de Sonic Pi. Cette séparation permet au moteur audio de continuer à jouer même si l'interface ralentit ou rencontre une erreur.
+
+### Le serveur : le cerveau du système
+
+Le serveur est écrit en Ruby et constitue le cœur de Sonic Pi. Son rôle est d'interpréter le code et de transformer les instructions musicales en événements sonores.
+
+Par exemple :
+
+```ruby
+play 60
+sleep 1
+play 64
+```
+
+Le serveur détermine :
+
+- quelle note doit être jouée ;
+- à quel moment elle doit être jouée ;
+- combien de temps elle doit durer ;
+- quels paramètres lui sont associés (volume, synthé, effets, etc.).
+
+Il ne produit pas directement le son. Son travail consiste à préparer les événements musicaux et à les transmettre au moteur audio.
+
+### Le moteur audio
+
+Le moteur audio est responsable de la synthèse et de la lecture des sons. Depuis la version 5, ce moteur s'appelle **SuperSonic**.
+
+Il reçoit les événements préparés par le serveur, génère les ondes sonores correspondantes puis les envoie aux haut-parleurs. Il peut jouer simultanément plusieurs synthés, échantillons et effets, ce qui permet de créer des morceaux complexes en temps réel.
+
+Comme le moteur audio fonctionne indépendamment de l'éditeur, les sons déjà planifiés continuent généralement à être joués même lorsqu'une erreur survient dans le code.
+
+### La communication avec OSC
+
+Les différents composants communiquent grâce à **OSC** (_Open Sound Control_), un protocole réseau largement utilisé dans les systèmes musicaux numériques.
+
+Au lieu d'envoyer un ordre comme :
+
+> Joue cette note maintenant.
+
+le serveur envoie une instruction plus précise :
+
+> Joue cette note exactement à telle heure.
+
+Ce fonctionnement réduit les imprécisions dues aux performances de l'ordinateur et contribue à maintenir un rythme stable.
+
+### Le principe du temps logique
+
+Une caractéristique importante de Sonic Pi est son utilisation d'un **temps logique** (_logical time_). Contrairement à un programme classique, où chaque instruction est exécutée dès qu'elle est rencontrée, Sonic Pi maintient une horloge musicale interne.
+
+Par exemple :
+
+```ruby
+play 60
+sleep 1
+play 64
+```
+
+Après le premier `play`, l'instruction `sleep 1` avance l'horloge logique d'un battement. La deuxième note est alors planifiée exactement un battement plus tard.
+
+Cette approche garantit une grande précision rythmique, même lorsque plusieurs boucles ou instruments jouent simultanément.
+
+### La planification anticipée des événements
+
+Pour éviter les retards, Sonic Pi utilise une technique appelée **ahead-of-time scheduling** (planification anticipée).
+
+Le serveur n'attend pas le dernier moment pour envoyer les événements au moteur audio. Il les prépare environ 0,5 seconde à l'avance et leur associe une heure précise d'exécution.
+
+Le processus est le suivant :
+
+1. Le code est exécuté par le serveur.
+2. Les événements musicaux sont calculés.
+3. Ils sont envoyés au moteur audio.
+4. Le moteur joue chaque son à l'instant prévu.
+
+Grâce à cette technique, la musique conserve un rythme régulier même lorsque l'ordinateur effectue d'autres tâches en parallèle.
+
+### Les threads et l'exécution en parallèle
+
+Chaque `live_loop` est exécutée dans son propre **thread** (fil d'exécution). Cela permet à plusieurs parties du morceau de fonctionner simultanément.
+
+```ruby
+live_loop :batterie do
+  sample :bd_haus
+  sleep 0.5
+end
+
+live_loop :basse do
+  use_synth :tb303
+  play :e1
+  sleep 0.25
+end
+```
+
+Dans cet exemple, la batterie et la basse fonctionnent en parallèle. Chacune possède son propre fil d'exécution tout en restant synchronisée avec les autres boucles.
+
+Cette architecture permet de construire progressivement un morceau en ajoutant ou modifiant des parties sans arrêter la musique.
+
+### Gestion des erreurs
+
+La séparation entre l'interface, le serveur et le moteur audio rend Sonic Pi particulièrement robuste.
+
+Lorsqu'une erreur est présente dans une nouvelle version du code, seules les parties concernées sont affectées. Les autres `live_loop` continuent généralement à jouer normalement.
+
+Cette propriété est essentielle lors d'une performance de live coding devant un public, puisqu'elle évite qu'une erreur mette fin à toute la musique.
+
+Grâce à cette architecture modulaire, Sonic Pi combine les avantages d'un langage de programmation et ceux d'un instrument de musique. L'utilisateur peut modifier son programme en temps réel tandis que le système maintient un rythme précis et une lecture audio continue.
 
 ## Installation
 
@@ -56,7 +159,7 @@ Sonic Pi est gratuit et existe en deux versions :
 - **Sonic Pi Web** : directement dans le navigateur, sur [sonic-pi.net](https://sonic-pi.net/), sans rien installer. C'est la façon la plus simple de commencer.
 - **L'application** : à télécharger sur [sonic-pi.net](https://sonic-pi.net/) pour Windows (`.msi`), macOS (`.dmg`) ou Linux (`.AppImage`). Elle fonctionne sans Internet et donne accès à toutes les fonctions (MIDI, Link, enregistrement).
 
-L'interface contient l'**éditeur de code**, les boutons **Run** (exécuter) et **Stop** (arrêter), le **journal** (*log*), qui affiche les sons joués et les erreurs, et une **aide intégrée** avec le tutoriel complet (traduit en français).
+L'interface contient l'**éditeur de code**, les boutons **Run** (exécuter) et **Stop** (arrêter), le **journal** (_log_), qui affiche les sons joués et les erreurs, et une **aide intégrée** avec le tutoriel complet (traduit en français).
 
 ### Premiers tests
 
@@ -108,6 +211,7 @@ play chord(:e3, :minor)   # les 3 notes de l'accord de mi mineur, en même temps
 ```
 
 ### Commandes usuelles
+
 - `play 60` : joue la note 60 (do).
 - `play :c4` : joue la même note, écrite par son nom.
 - `sleep 1` : attend un battement.
@@ -130,6 +234,7 @@ sample :loop_amen, rate: 0.5   # une boucle de batterie, deux fois plus lente
 ```
 
 ### Commandes usuelles
+
 - `use_synth :prophet` : choisit le synthé utilisé par les `play` suivants.
 - `sample :bd_haus` : joue un échantillon.
 - `play 60, amp: 0.5` : joue une note moins fort.
@@ -142,7 +247,7 @@ Le langage de Sonic Pi est basé sur **Ruby**. On y retrouve les structures habi
 
 **Les boucles.** `4.times do ... end` répète un bloc 4 fois.
 
-**Le hasard.** `choose` choisit un élément au hasard dans une liste. Particularité : ce hasard est **reproductible**. Chaque fois qu'on clique sur *Run*, les mêmes valeurs « au hasard » sortent, donc un morceau sonne pareil sur tous les ordinateurs.
+**Le hasard.** `choose` choisit un élément au hasard dans une liste. Particularité : ce hasard est **reproductible**. Chaque fois qu'on clique sur _Run_, les mêmes valeurs « au hasard » sortent, donc un morceau sonne pareil sur tous les ordinateurs.
 
 ```ruby
 4.times do
@@ -164,19 +269,20 @@ refrain              # joue le refrain
 ```
 
 ### Commandes usuelles
+
 - `4.times do ... end` : répète un bloc 4 fois.
 - `choose([60, 64, 67])` : choisit une valeur au hasard dans la liste.
 - `define :nom do ... end` : crée une fonction.
 
 ## Les live_loop
 
-Une `live_loop` est une boucle qui tourne **à l'infini** et qui porte un **nom**. C'est la commande la plus importante de Sonic Pi : on peut modifier son code pendant qu'elle joue, cliquer de nouveau sur *Run*, et la nouvelle version remplace l'ancienne **au tour suivant**, sans arrêter la musique.
+Une `live_loop` est une boucle qui tourne **à l'infini** et qui porte un **nom**. C'est la commande la plus importante de Sonic Pi : on peut modifier son code pendant qu'elle joue, cliquer de nouveau sur _Run_, et la nouvelle version remplace l'ancienne **au tour suivant**, sans arrêter la musique.
 
 Une `live_loop` doit toujours contenir un `sleep`. Sinon, elle essaierait de jouer une infinité de sons au même instant, et Sonic Pi l'arrête avec une erreur.
 
 ### Plusieurs boucles en même temps
 
-Chaque `live_loop` tourne **en parallèle** des autres (dans son propre *thread*). On peut donc faire jouer plusieurs instruments en même temps, comme un groupe :
+Chaque `live_loop` tourne **en parallèle** des autres (dans son propre _thread_). On peut donc faire jouer plusieurs instruments en même temps, comme un groupe :
 
 ```ruby
 live_loop :batterie do
@@ -206,6 +312,7 @@ end
 ```
 
 ### Commandes usuelles
+
 - `live_loop :nom do ... end` : crée une boucle infinie, modifiable pendant qu'elle joue.
 - `sync :nom` : attend le prochain tour de la boucle `:nom`.
 - **Run** : relance le code ; les `live_loop` modifiées changent au tour suivant.
@@ -226,6 +333,7 @@ end
 Les effets demandent beaucoup de calcul. Si on utilise un effet avec une boucle, il vaut mieux mettre la boucle **dans** l'effet que l'effet dans la boucle, sinon un nouvel effet est créé à chaque tour.
 
 ### Commandes usuelles
+
 - `with_fx :reverb do ... end` : ajoute de la réverbération.
 - `with_fx :echo do ... end` : ajoute de l'écho.
 - `with_fx :distortion do ... end` : ajoute de la distorsion.
@@ -250,14 +358,14 @@ Depuis la version 4, Sonic Pi utilise **Ableton Link**, une technologie qui part
 
 ## Cas d'utilisation
 
-| Usage | Ce que Sonic Pi apporte |
-|---|---|
+| Usage                                | Ce que Sonic Pi apporte                                                                                                                                                                                          |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Enseignement de la programmation** | Le résultat s'entend immédiatement, ce qui motive les débutants. Le site officiel propose des leçons gratuites, un guide pour les enseignants, et la fondation Raspberry Pi publie des activités pour la classe. |
-| **Ateliers et initiation** | Avec Sonic Pi Web, il suffit d'un navigateur : rien à installer sur les postes d'un laboratoire. |
-| **Concerts et Algoraves** | Le code projeté devient un instrument, seul ou en groupe synchronisé par Link. |
-| **Production musicale** | Le plugin payant (VST3/AU) intègre Sonic Pi dans un logiciel de production musicale (DAW) comme Ableton Live. |
-| **Prototypage musical** | Essayer rapidement une idée de rythme ou de mélodie, puis la modifier en direct. |
-| **Accessibilité** | L'application est conçue pour être entièrement utilisable au clavier avec un lecteur d'écran (VoiceOver, NVDA, JAWS). |
+| **Ateliers et initiation**           | Avec Sonic Pi Web, il suffit d'un navigateur : rien à installer sur les postes d'un laboratoire.                                                                                                                 |
+| **Concerts et Algoraves**            | Le code projeté devient un instrument, seul ou en groupe synchronisé par Link.                                                                                                                                   |
+| **Production musicale**              | Le plugin payant (VST3/AU) intègre Sonic Pi dans un logiciel de production musicale (DAW) comme Ableton Live.                                                                                                    |
+| **Prototypage musical**              | Essayer rapidement une idée de rythme ou de mélodie, puis la modifier en direct.                                                                                                                                 |
+| **Accessibilité**                    | L'application est conçue pour être entièrement utilisable au clavier avec un lecteur d'écran (VoiceOver, NVDA, JAWS).                                                                                            |
 
 Sonic Pi a aussi ses limites : le projet repose en grande partie sur une seule personne (Sam Aaron a écrit plus de 8 000 commits), les effets demandent beaucoup de calcul sur un petit ordinateur, et ce n'est pas un logiciel de production complet (pas de ligne du temps ni de table de mixage).
 
@@ -282,7 +390,7 @@ end
 
 ```javascript
 // Strudel : tout le motif en une ligne
-s("bd hh sd hh")
+s("bd hh sd hh");
 ```
 
 L'approche de Sonic Pi ressemble à la programmation qu'on apprend en premier (une instruction après l'autre), ce qui en fait le plus accessible pour débuter. TidalCycles et Strudel sont plus compacts et plus rapides en concert, mais leur notation demande un temps d'adaptation.
@@ -291,9 +399,9 @@ L'approche de Sonic Pi ressemble à la programmation qu'on apprend en premier (u
 
 - Sonic Pi, site officiel et tutoriel intégré : https://sonic-pi.net/ et https://sonic-pi.net/tutorial.html
 - Notes de version de Sonic Pi (GitHub) : https://github.com/sonic-pi-net/sonic-pi/releases
-- Algorave, *About* : https://algorave.com/about/
+- Algorave, _About_ : https://algorave.com/about/
 - Code source de Sonic Pi : https://github.com/sonic-pi-net/sonic-pi
 - SuperSonic, démonstration et présentation : https://sonic-pi.net/supersonic/demo.html
-- Aaron, S. et Blackwell, A. F. (2013). *From Sonic Pi to Overtone: creative musical experiences with domain-specific and functional languages*. ACM FARM. https://doi.org/10.1145/2505341.2505346
-- Aaron, S., Orchard, D. et Blackwell, A. F. (2014). *Temporal semantics for a live coding language*. ACM FARM. https://doi.org/10.1145/2633638.2633648
+- Aaron, S. et Blackwell, A. F. (2013). _From Sonic Pi to Overtone: creative musical experiences with domain-specific and functional languages_. ACM FARM. https://doi.org/10.1145/2505341.2505346
+- Aaron, S., Orchard, D. et Blackwell, A. F. (2014). _Temporal semantics for a live coding language_. ACM FARM. https://doi.org/10.1145/2633638.2633648
 - TidalCycles : https://tidalcycles.org/ · Strudel : https://strudel.cc/ · SuperCollider : https://supercollider.github.io/ · ChucK : https://chuck.stanford.edu/

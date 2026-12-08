@@ -7,7 +7,7 @@ Ici, on va voir comment utiliser [Sonic Pi](https://sonic-pi.net/) pour créer d
 
 ## Qu'est-ce que le live coding
 
-Le **live coding** (programmation en direct) consiste à écrire et modifier un programme **pendant qu'il s'exécute**, devant un public. Le code est projeté sur un écran : on voit le programme changer en même temps qu'on entend la musique évoluer. On le retrouve notamment dans des soirées appelées **Algoraves** (*algorithme* + *rave*).
+Le **live coding** (programmation en direct) consiste à écrire et modifier un programme **pendant qu'il s'exécute**, devant un public. Le code est projeté sur un écran : on voit le programme changer en même temps qu'on entend la musique évoluer. On le retrouve notamment dans des soirées appelées **Algoraves** (_algorithme_ + _rave_).
 
 **Sonic Pi** est un environnement de live coding musical, gratuit et open source. Son créateur, Sam Aaron, le décrit comme un **instrument dont on joue en écrivant du code**. Conçu au départ pour enseigner l'informatique dans les écoles, il est aussi utilisé en concert.
 
@@ -120,6 +120,193 @@ Le processus est le suivant :
 4. Le moteur joue chaque son à l'instant prévu.
 
 Grâce à cette technique, la musique conserve un rythme régulier même lorsque l'ordinateur effectue d'autres tâches en parallèle.
+
+### Du code à la musique : le cheminement complet
+
+Pour comprendre comment Sonic Pi fonctionne réellement, il est important de voir ce qui se passe entre le moment où l'utilisateur écrit du code et celui où il entend un son dans ses haut-parleurs.
+
+Prenons l'exemple suivant :
+
+```ruby
+use_synth :prophet
+
+play :c4
+sleep 1
+play :e4
+```
+
+Lorsque l'utilisateur clique sur **Run**, plusieurs étapes sont exécutées.
+
+#### Étape 1 : envoi du code au serveur
+
+L'éditeur de Sonic Pi ne produit aucun son. Son rôle se limite à permettre l'écriture du programme.
+
+Lorsque l'utilisateur clique sur **Run**, le texte complet du programme est envoyé au serveur Sonic Pi. Celui-ci agit comme un interpréteur spécialisé basé sur Ruby.
+
+#### Étape 2 : analyse du programme
+
+Le serveur lit les instructions les unes après les autres et les transforme en une représentation interne.
+
+Par exemple :
+
+```ruby
+play :c4
+```
+
+ne signifie pas directement « produire un son ».
+
+Le serveur interprète plutôt cette instruction comme une demande contenant plusieurs informations :
+
+- la note à jouer ;
+- le synthé à utiliser ;
+- le volume ;
+- la durée ;
+- le moment exact où l'événement doit se produire.
+
+On peut représenter cette information sous la forme d'une structure de données :
+
+```text
+{
+  note: :c4,
+  synth: :prophet,
+  amp: 1,
+  temps: 0
+}
+```
+
+Cette étape ressemble au travail effectué par un compilateur ou un interpréteur lorsqu'il transforme du code source en structures exploitables par la machine.
+
+#### Étape 3 : gestion du temps logique
+
+Lorsque Sonic Pi rencontre une instruction :
+
+```ruby
+sleep 1
+```
+
+aucun son n'est produit.
+
+Le serveur avance simplement son horloge logique d'un battement.
+
+Par conséquent :
+
+```ruby
+play :c4
+sleep 1
+play :e4
+```
+
+devient :
+
+```text
+Temps 0 : jouer C4
+Temps 1 : jouer E4
+```
+
+Le programme est donc converti en une suite d'événements musicaux placés sur une ligne du temps.
+
+#### Étape 4 : création de la file d'événements
+
+Tous les événements calculés sont placés dans une file d'attente (_event queue_).
+
+Cette structure contient l'ensemble des actions qui devront être exécutées dans le futur :
+
+```text
+[0.0] Jouer C4
+[1.0] Jouer E4
+[2.0] Jouer G4
+```
+
+Le moteur audio pourra ensuite lire cette file pour connaître les événements à produire.
+
+#### Étape 5 : transmission par OSC
+
+Le serveur transmet les événements musicaux au moteur audio grâce au protocole OSC (_Open Sound Control_).
+
+Plutôt que d'envoyer :
+
+```text
+Joue cette note maintenant.
+```
+
+il envoie :
+
+```text
+Joue cette note à 10,500 secondes.
+```
+
+Chaque événement contient donc son heure exacte d'exécution.
+
+Cette approche permet au moteur audio de préparer les sons à l'avance et d'éviter les décalages rythmiques.
+
+#### Étape 6 : génération des ondes sonores
+
+Le moteur audio SuperSonic reçoit les événements et génère les ondes correspondantes.
+
+Par exemple, lorsqu'il reçoit :
+
+```text
+Note : C4
+Synthé : prophet
+```
+
+il calcule les échantillons numériques représentant cette note.
+
+Mathématiquement, une onde sonore est une série de valeurs numériques représentant la pression de l'air à différents instants.
+
+Le moteur audio produit plusieurs milliers de ces valeurs chaque seconde pour créer un signal audio continu.
+
+#### Étape 7 : sortie vers les haut-parleurs
+
+Les échantillons numériques générés par SuperSonic sont transmis à la carte de son de l'ordinateur.
+
+La carte de son convertit alors ces données numériques en signal électrique.
+
+Ce signal est ensuite envoyé :
+
+- aux haut-parleurs ;
+- à un casque ;
+- ou à une interface audio externe.
+
+C'est à cette étape que la note devient réellement audible.
+
+### Résumé du processus
+
+```text
+Code Ruby
+    │
+    ▼
+Interface Sonic Pi
+    │
+    ▼
+Serveur Ruby
+    │
+    ▼
+Analyse des instructions
+    │
+    ▼
+Création d'événements musicaux
+    │
+    ▼
+Planification sur la ligne du temps
+    │
+    ▼
+Transmission via OSC
+    │
+    ▼
+Moteur audio SuperSonic
+    │
+    ▼
+Génération des échantillons audio
+    │
+    ▼
+Carte de son
+    │
+    ▼
+Haut-parleurs
+```
+
+On peut comparer ce processus à celui d'un compilateur : un compilateur transforme du code source en instructions machine, tandis que Sonic Pi transforme du code source musical en événements sonores qui seront interprétés par le moteur audio.
 
 ### Les threads et l'exécution en parallèle
 
